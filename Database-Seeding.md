@@ -65,7 +65,7 @@ namespace ABC.Database.Migrations
                     c => c.Name,
                     new Certificate {
                         Name = certificates[i], 
-                        Fee = rand.Next(100, 200) * 1000 
+                        Fee = rand.Next(50, 150) * 10000
                     }
                 );
             }
@@ -107,6 +107,9 @@ namespace ABC.Database.Migrations
         private void seedingTestSchedules(MyDatabaseContext context)
         {
             Random rand = new Random();
+            int[] times = { 8, 14 };
+            int day, month, numberOfStudents;
+
             string[] certificates = {
                 "TOEIC",
                 "TOEFL",
@@ -115,19 +118,36 @@ namespace ABC.Database.Migrations
                 "EL"
             };
 
-            int[] times = { 8, 14 };
-
             for (int index = 0; index < 100; index++) {
+                month = rand.Next(3, 9);
+                day = rand.Next(7, 28);
+                numberOfStudents = rand.Next(1, 16);
+
                 context.TestSchedules.AddOrUpdate(
                     t => t.Id,
                     new TestSchedule
                     {
                         Id = index + 1,
-                        Date = new DateTime(2016, rand.Next(1, 9), rand.Next(1, 28), times[rand.Next(1)], 0, 0),
+                        Date = new DateTime(2016, month, day, times[rand.Next(1)], 0, 0),
                         AgencyId = rand.Next(1, 6),
                         CertificateId = certificates[rand.Next(certificates.Length)]
                     }
                 );
+
+                for (int sub_index = 0; sub_index < numberOfStudents; sub_index++)
+                {
+                    context.Registers.AddOrUpdate(
+                        r => r.RegisterID,
+                        new Register
+                        {
+                            RegisterID = String.Format("{0}{1}", (index + 1).ToString("00"), (sub_index + 1).ToString("00")),
+                            StudentId = "0250000" + rand.Next(1, 200).ToString("000"),
+                            TestScheduleId = index + 1,
+                            DateReg = new DateTime(2016, month, day - rand.Next(3, 4), rand.Next(8, 17), rand.Next(59), rand.Next(59)),
+                            TestScore = rand.Next(30, 100)
+                        }
+                    );
+                }
             }
         }
     }
